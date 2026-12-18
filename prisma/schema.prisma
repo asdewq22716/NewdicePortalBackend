@@ -1,0 +1,111 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// =================================================================
+// 🏛️ 1. Core Uploads (ระบบจัดการไฟล์และรูปภาพ)
+// =================================================================
+model Upload {
+  id           Int       @id @default(autoincrement())
+  originalName String    @map("original_name") @db.VarChar(255)
+  savedName    String    @map("saved_name") @db.VarChar(255)
+  path         String    @db.VarChar(2000)
+  mimeType     String?   @map("mime_type") @db.VarChar(100)
+  size         BigInt?
+  extension    String?   @db.VarChar(20)
+  refTable     String?   @map("ref_table") @db.VarChar(50)
+  refId        Int?      @map("ref_id")
+  tag          String?   @db.VarChar(50)
+  sortOrder    Int       @default(1) @map("sort_order")
+  isTemp       Int       @default(1) @map("is_temp") @db.SmallInt
+
+  // 🕒 7 ฟิลด์มาตรฐาน Audit Trail & Soft Delete
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp()
+  createdBy    String?   @map("created_by") @db.VarChar(100)
+  updatedAt    DateTime? @updatedAt @map("updated_at") @db.Timestamp()
+  updatedBy    String?   @map("updated_by") @db.VarChar(100)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamp()
+  deletedBy    String?   @map("deleted_by") @db.VarChar(100)
+  isActive     Int       @default(1) @map("is_active") @db.SmallInt
+
+  @@index([refTable, refId], name: "idx_uploads_ref")
+  @@index([isTemp, createdAt], name: "idx_uploads_temp_cleanup")
+  @@map("uploads")
+}
+
+// =================================================================
+// 👤 2. Core Users (ระบบผู้ใช้งานกลาง - คลีน ไร้ SSO)
+// =================================================================
+model User {
+  userId       Int       @id @default(autoincrement()) @map("user_id")
+  username     String?   @unique @db.VarChar(100)
+  passwordHash String?   @map("password_hash") @db.VarChar(255)
+  email        String?   @db.VarChar(255)
+  fullName     String?   @map("full_name") @db.VarChar(255)
+  firstName    String?   @map("first_name") @db.VarChar(100)
+  lastName     String?   @map("last_name") @db.VarChar(100)
+  positionName String?   @map("position_name") @db.VarChar(255)
+  divisionName String?   @map("division_name") @db.VarChar(255)
+  lastLogin    DateTime? @map("last_login") @db.Timestamp()
+
+  // 🕒 7 ฟิลด์มาตรฐาน Audit Trail & Soft Delete
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp()
+  createdBy    String?   @map("created_by") @db.VarChar(100)
+  updatedAt    DateTime? @updatedAt @map("updated_at") @db.Timestamp()
+  updatedBy    String?   @map("updated_by") @db.VarChar(100)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamp()
+  deletedBy    String?   @map("deleted_by") @db.VarChar(100)
+  isActive     Int       @default(1) @map("is_active") @db.SmallInt
+
+  @@index([username], name: "idx_users_username")
+  @@map("users")
+}
+
+// =================================================================
+// 📝 3. Core Audit Logs (ระบบบันทึกประวัติการกระทำ - แบบ Lean Performance)
+// =================================================================
+model AuditLog {
+  logId      BigInt   @id @default(autoincrement()) @map("log_id")
+  actionType String   @map("action_type") @db.VarChar(50)
+  moduleName String   @map("module_name") @db.VarChar(100)
+  recordId   String?  @map("record_id") @db.VarChar(100)
+  payload    Json?    @map("payload")
+  remark     String?  @db.Text
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.Text
+  createdBy  String?  @map("created_by") @db.VarChar(100)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp()
+
+  @@index([moduleName, recordId], name: "idx_audit_logs_module_record")
+  @@index([createdAt(sort: Desc)], name: "idx_audit_logs_created_at")
+  @@index([actionType], name: "idx_audit_logs_action_type")
+  @@index([createdBy], name: "idx_audit_logs_created_by")
+  @@map("audit_logs")
+}
+
+// =================================================================
+// 🖼️ 4. Showcase Simple Banners (ตัวอย่างตาราง Showcase + Uploads)
+// =================================================================
+model SimpleBanner {
+  id        Int       @id @default(autoincrement())
+  title     String    @db.VarChar(255)
+  linkUrl   String?   @map("link_url") @db.VarChar(1000)
+  sortOrder Int       @default(1) @map("sort_order")
+
+  // 🕒 7 ฟิลด์มาตรฐาน Audit Trail & Soft Delete
+  isActive  Int       @default(1) @map("is_active") @db.SmallInt
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp()
+  createdBy String?   @map("created_by") @db.VarChar(100)
+  updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamp()
+  updatedBy String?   @map("updated_by") @db.VarChar(100)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamp()
+  deletedBy String?   @map("deleted_by") @db.VarChar(100)
+
+  @@index([isActive, sortOrder], name: "idx_simple_banners_active")
+  @@map("simple_banners")
+}
