@@ -97,6 +97,14 @@ export class UsersController {
     return this.usersService.getPositionsLookup();
   }
 
+  @Get('lookups/prefixes')
+  @ApiOperation({
+    summary: 'ดึงรายการคำนำหน้าชื่อ (สำหรับแสดงผลใน Dropdown)',
+  })
+  async getPrefixesLookup() {
+    return this.usersService.getPrefixesLookup();
+  }
+
   // =================================================================
   // 2. ดึงข้อมูลพนักงานรายคน (พร้อมผู้ติดต่อฉุกเฉิน, ประวัติการศึกษา และบทบาท Roles)
   // =================================================================

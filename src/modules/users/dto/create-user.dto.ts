@@ -4,6 +4,7 @@ import {
   IsString,
   IsOptional,
   IsEmail,
+  IsIn,
   IsNumber,
   MinLength,
   IsArray,
@@ -86,6 +87,17 @@ export class CreateUserDto {
   @IsOptional()
   @IsString()
   employeeCode?: string;
+
+  @ApiPropertyOptional({ description: 'รหัสคำนำหน้าชื่อ (Foreign Key prefixes.prefix_id)', example: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  prefixId?: number;
+
+  @ApiPropertyOptional({ description: 'เพศ (M = ชาย, F = หญิง)', example: 'M', enum: ['M', 'F'] })
+  @IsOptional()
+  @IsIn(['M', 'F'])
+  gender?: string;
 
   @ApiProperty({ description: 'ชื่อจริง', example: 'สมชาย' })
   @IsString({ message: 'ชื่อจริงต้องเป็นข้อความ' })

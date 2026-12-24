@@ -3,6 +3,7 @@ import {
   IsString,
   IsOptional,
   IsEmail,
+  IsIn,
   IsNumber,
   IsArray,
   ValidateNested,
@@ -15,6 +16,17 @@ export class UpdateUserDto {
   @IsOptional()
   @IsString()
   employeeCode?: string;
+
+  @ApiPropertyOptional({ description: 'รหัสคำนำหน้าชื่อ (Foreign Key prefixes.prefix_id)', example: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  prefixId?: number | null;
+
+  @ApiPropertyOptional({ description: 'เพศ (M = ชาย, F = หญิง)', example: 'M', enum: ['M', 'F'] })
+  @IsOptional()
+  @IsIn(['M', 'F'])
+  gender?: string | null;
 
   @ApiPropertyOptional({ description: 'ชื่อจริง', example: 'สมชาย' })
   @IsOptional()

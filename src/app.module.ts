@@ -13,6 +13,8 @@ import { PermissionsModule } from './modules/permissions';
 import { UploadsModule } from './modules/uploads';
 import { SimpleBannersModule } from './modules/simple-banners';
 import { HolidaysModule } from './modules/holidays';
+import { LeaveTypesModule } from './modules/leave-types';
+import { LeaveRequestsModule } from './modules/leave-requests';
 
 @Module({
   imports: [
@@ -31,6 +33,8 @@ import { HolidaysModule } from './modules/holidays';
     UploadsModule,
     SimpleBannersModule,
     HolidaysModule,
+    LeaveTypesModule,
+    LeaveRequestsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

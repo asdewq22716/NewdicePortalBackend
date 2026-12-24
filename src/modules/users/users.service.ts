@@ -101,6 +101,9 @@ export class UsersService {
         u.user_id,
         u.username,
         u.employee_code,
+        u.prefix_id,
+        pr.prefix_name,
+        u.gender,
         u.first_name,
         u.last_name,
         u.full_name,
@@ -127,6 +130,7 @@ export class UsersService {
         u.updated_at,
         ${avatarSubquery} AS avatar_files
       FROM users u
+      LEFT JOIN prefixes pr ON u.prefix_id = pr.prefix_id
       LEFT JOIN divisions d ON u.division_id = d.division_id
       LEFT JOIN positions p ON u.position_id = p.position_id
       ${whereClause}
@@ -179,6 +183,9 @@ export class UsersService {
         u.user_id,
         u.username,
         u.employee_code,
+        u.prefix_id,
+        pr.prefix_name,
+        u.gender,
         u.first_name,
         u.last_name,
         u.full_name,
@@ -208,6 +215,7 @@ export class UsersService {
         u.updated_by,
         ${avatarSubquery} AS avatar_files
       FROM users u
+      LEFT JOIN prefixes pr ON u.prefix_id = pr.prefix_id
       LEFT JOIN divisions d ON u.division_id = d.division_id
       LEFT JOIN positions p ON u.position_id = p.position_id
       WHERE u.user_id = ${isPg ? '$1' : '?'} AND u.deleted_at IS NULL
@@ -301,6 +309,8 @@ export class UsersService {
         username: dto.username,
         password_hash: passwordHash,
         employee_code: employeeCode,
+        prefix_id: dto.prefixId || null,
+        gender: dto.gender || null,
         first_name: dto.firstName,
         last_name: dto.lastName,
         full_name: fullName,
@@ -470,6 +480,8 @@ export class UsersService {
       };
 
       if (dto.employeeCode !== undefined) updateData.employee_code = dto.employeeCode || null;
+      if (dto.prefixId !== undefined) updateData.prefix_id = dto.prefixId || null;
+      if (dto.gender !== undefined) updateData.gender = dto.gender || null;
       if (dto.nickname !== undefined) updateData.nickname = dto.nickname || null;
       if (dto.phone !== undefined) updateData.phone = dto.phone || null;
       if (dto.email !== undefined) updateData.email = dto.email || null;
@@ -798,6 +810,20 @@ export class UsersService {
       positionCode: p.position_code,
       positionName: p.position_name,
       level: p.level,
+    }));
+  }
+
+  async getPrefixesLookup() {
+    const sql = `
+      SELECT prefix_id, prefix_name
+      FROM prefixes
+      WHERE is_active = 1
+      ORDER BY sort_order ASC, prefix_id ASC
+    `;
+    const rows = await this.db.query(sql);
+    return rows.map((p: any) => ({
+      prefixId: Number(p.prefix_id),
+      prefixName: p.prefix_name,
     }));
   }
 }
